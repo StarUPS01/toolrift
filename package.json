@@ -18,7 +18,7 @@
   "author": "toolrift contributors",
   "repository": {
     "type": "git",
-    "url": "https://github.com/StarUPS01/toolrift.git"
+    "url": "git+https://github.com/StarUPS01/toolrift.git"
   },
   "bugs": {
     "url": "https://github.com/StarUPS01/toolrift/issues"
@@ -29,7 +29,7 @@
     "node": ">=20.0.0"
   },
   "bin": {
-    "toolrift": "./dist/cli.js"
+    "toolrift": "dist/cli.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
