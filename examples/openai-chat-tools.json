@@ -1,0 +1,26 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "get_weather",
+      "description": "Fetch current weather conditions for a city.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["city", "unit"],
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "City and country code, e.g. Austin, US."
+          },
+          "unit": {
+            "type": "string",
+            "enum": ["celsius", "fahrenheit"],
+            "description": "Temperature unit."
+          }
+        }
+      }
+    }
+  }
+]

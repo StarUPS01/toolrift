@@ -1,0 +1,64 @@
+{
+  "tools": [
+    {
+      "name": "search_issues",
+      "description": "Search repository issues by keyword, status filter, and optional assignee.",
+      "annotations": {
+        "title": "Search Repository Issues",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["query", "status", "assignee"],
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Keyword phrase to match against issue titles and bodies."
+          },
+          "status": {
+            "anyOf": [
+              { "type": "string", "enum": ["open", "closed"] },
+              { "type": "null" }
+            ],
+            "description": "Optional issue state filter."
+          },
+          "assignee": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ],
+            "description": "GitHub handle of the assignee."
+          }
+        }
+      }
+    },
+    {
+      "name": "create_release_note",
+      "description": "Draft and store a versioned changelog release note entry for a git tag.",
+      "annotations": {
+        "title": "Create Release Note",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tag", "summary"],
+        "properties": {
+          "tag": {
+            "type": "string",
+            "description": "Semantic version tag such as v1.2.0."
+          },
+          "summary": {
+            "type": "string",
+            "description": "Markdown summary of changes included in the release."
+          }
+        }
+      }
+    }
+  ]
+}

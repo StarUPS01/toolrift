@@ -1,0 +1,111 @@
+name: "toolrift — MCP & AI Tool Contract Linter"
+description: "Lint MCP & AI tool schemas for strict-mode compatibility, safety annotations, token bloat, and PR contract diffs."
+author: "toolrift"
+
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  target:
+    description: "Path to tool catalog JSON (MCP tools/list, OpenAI, Anthropic, or Gemini)"
+    required: false
+  base-target:
+    description: "Optional base catalog path or git:<ref>:<path> for diff mode"
+    required: false
+  stdio:
+    description: "Optional MCP server command to inspect over stdio"
+    required: false
+  url:
+    description: "Optional Streamable HTTP MCP endpoint URL"
+    required: false
+  headers:
+    description: "Optional newline-separated HTTP headers for url mode"
+    required: false
+  mode:
+    description: "Execution mode: auto, check, or diff"
+    required: false
+    default: "auto"
+  input-format:
+    description: "Input format: auto, mcp, openai-chat, openai-responses, anthropic, gemini"
+    required: false
+    default: "auto"
+  providers:
+    description: "Comma-separated provider targets: openai-strict,openai,anthropic,gemini,mcp,all"
+    required: false
+    default: "openai-strict,mcp"
+  max-tokens:
+    description: "Maximum total estimated token budget across all tools"
+    required: false
+  max-tool-tokens:
+    description: "Maximum estimated token budget per individual tool"
+    required: false
+  fail-on:
+    description: "Failure threshold (check: error|warn|none, diff: breaking|error|warn|none)"
+    required: false
+  config:
+    description: "Path to toolrift config JSON"
+    required: false
+  sarif-file:
+    description: "Optional file path to emit SARIF 2.1.0 output for GitHub Code Scanning"
+    required: false
+  comment-on-pr:
+    description: "Post or update a PR summary comment on pull_request events"
+    required: false
+    default: "true"
+  github-token:
+    description: "GitHub token used to post PR comments (defaults to GITHUB_TOKEN)"
+    required: false
+
+outputs:
+  passed:
+    description: "Whether the contract check or diff gate passed"
+    value: ${{ steps.run.outputs.passed }}
+  total_tokens:
+    description: "Total estimated tokens in the inspected tool catalog"
+    value: ${{ steps.run.outputs.total_tokens }}
+  token_delta:
+    description: "Estimated token delta in diff mode"
+    value: ${{ steps.run.outputs.token_delta }}
+  breaking_changes:
+    description: "Number of breaking contract changes detected in diff mode"
+    value: ${{ steps.run.outputs.breaking_changes }}
+  errors:
+    description: "Number of lint errors found"
+    value: ${{ steps.run.outputs.errors }}
+  warnings:
+    description: "Number of lint warnings found"
+    value: ${{ steps.run.outputs.warnings }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Node.js 24
+      uses: actions/setup-node@v4
+      with:
+        node-version: "24"
+    - id: run
+      name: Run toolrift
+      shell: bash
+      env:
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_BASE_TARGET: ${{ inputs.base-target }}
+        INPUT_STDIO: ${{ inputs.stdio }}
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_HEADERS: ${{ inputs.headers }}
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_INPUT_FORMAT: ${{ inputs.input-format }}
+        INPUT_PROVIDERS: ${{ inputs.providers }}
+        INPUT_MAX_TOKENS: ${{ inputs.max-tokens }}
+        INPUT_MAX_TOOL_TOKENS: ${{ inputs.max-tool-tokens }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_SARIF_FILE: ${{ inputs.sarif-file }}
+        INPUT_COMMENT_ON_PR: ${{ inputs.comment-on-pr }}
+        INPUT_GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: |
+        if [ -f "${{ github.action_path }}/dist/action.js" ]; then
+          node "${{ github.action_path }}/dist/action.js"
+        else
+          node "${{ github.action_path }}/src/action.ts"
+        fi

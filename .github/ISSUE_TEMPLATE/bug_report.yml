@@ -1,0 +1,27 @@
+name: Bug Report
+description: Report a false positive, false negative, or CLI/Action crash in toolrift
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug or unexpected lint output.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal Tool Schema / Command
+      description: Paste a minimal tool JSON snippet and the exact CLI flags used.
+      render: json
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Node.js & toolrift version
+      placeholder: e.g. Node 24.11.1, toolrift 0.1.0
+    validations:
+      required: true

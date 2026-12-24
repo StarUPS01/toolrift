@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm run build
+      - run: node --test tests/*.test.ts
+        if: matrix.node-version == 24
+      - run: node dist/cli.js check examples/clean-mcp.json
+      - run: node dist/cli.js check examples/openai-chat-tools.json --providers openai-strict
+      - run: node dist/cli.js check --stdio "node examples/mock-mcp-server.mjs"

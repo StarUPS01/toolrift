@@ -1,0 +1,19 @@
+name: Feature Request
+description: Propose a new input adapter, output format, or workflow enhancement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What workflow or pain point does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed CLI / Action UX
+      description: Show the command, config option, or output you would expect.
+    validations:
+      required: true

@@ -1,0 +1,26 @@
+name: New Lint Rule Proposal
+description: Suggest a new deterministic rule for MCP, OpenAI, Anthropic, Gemini, or security checks
+title: "[Rule]: "
+labels: ["rule", "good first issue"]
+body:
+  - type: input
+    id: rule_id
+    attributes:
+      label: Proposed Rule ID
+      placeholder: e.g. anthropic/invalid-tool-choice or mcp/missing-output-schema
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Why should toolrift flag this?
+      description: Link to provider docs/spec or explain the real-world failure mode.
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Failing vs Passing Schema Example
+      render: json
+    validations:
+      required: true

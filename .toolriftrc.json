@@ -1,0 +1,10 @@
+{
+  "providers": ["openai-strict", "mcp"],
+  "maxToolTokens": 500,
+  "maxTotalTokens": 4000,
+  "minDescriptionLength": 12,
+  "similarityThreshold": 0.68,
+  "failOn": "error",
+  "requireAnnotations": true,
+  "rules": {}
+}
