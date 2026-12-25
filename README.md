@@ -34,9 +34,35 @@ npx toolrift diff --git-base origin/main --file tools.json --format markdown
 # Capture a normalized snapshot for CI contract comparisons
 npx toolrift snapshot --stdio "node server.js" -o toolrift.snapshot.json
 
+# Launch the interactive Web Workbench locally (supports live stdio & HTTP MCP servers!)
+npx toolrift ui examples/clean-mcp.json
+
+# Open the PR Diff view in the Web Workbench
+npx toolrift ui --base examples/clean-mcp.json examples/head-mcp.json
+
 # Emit SARIF 2.1.0 for GitHub Code Scanning
 npx toolrift check tools.json --format sarif -o toolrift.sarif
 ```
+
+---
+
+## Interactive Web Playground & `toolrift ui`
+
+`toolrift` includes an interactive browser workbench in [`docs/`](./docs) that runs **zero-dependency ES modules** directly in the browser (ideal for GitHub Pages) and pairs with a localhost bridge when launched from the CLI:
+
+```bash
+# Inspect a local catalog file
+npx toolrift ui tools.json
+
+# Inspect a live MCP server from the browser UI
+npx toolrift ui --stdio "node server.js"
+```
+
+Features in the UI:
+- **Inspect & Lint:** Live format auto-detection, provider compatibility toggles, token budget distribution bar, and **Auto-Fix Strict** (converts schemas to OpenAI Strict Mode with one click).
+- **PR Contract Diff:** Side-by-side Base vs. Head editors, breaking change feed, token delta counter, and instant **GitHub PR Comment Markdown** preview.
+- **Rules Catalog:** Searchable reference for all 27 built-in rules.
+- **Exports:** Copy PR Markdown, JSON reports, or download `toolrift.sarif`.
 
 ---
 

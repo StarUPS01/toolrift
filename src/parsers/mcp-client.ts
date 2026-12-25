@@ -138,7 +138,7 @@ export async function fetchToolsFromStdio(
     const initRes = await sendRequest("initialize", {
       protocolVersion: PROTOCOL_VERSION,
       capabilities: {},
-      clientInfo: { name: "toolrift", version: "0.1.0" },
+      clientInfo: { name: "toolrift", version: "0.2.0" },
     });
 
     const rawServerInfo = initRes.result?.serverInfo as Record<string, unknown> | undefined;
@@ -275,7 +275,7 @@ export async function fetchToolsFromHttp(
   const initRes = await postRpc("initialize", {
     protocolVersion: PROTOCOL_VERSION,
     capabilities: {},
-    clientInfo: { name: "toolrift", version: "0.1.0" },
+    clientInfo: { name: "toolrift", version: "0.2.0" },
   });
 
   const rawServerInfo = initRes?.result?.serverInfo as Record<string, unknown> | undefined;

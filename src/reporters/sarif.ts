@@ -19,7 +19,7 @@ export function formatCheckSarif(report: CheckReport): string {
         tool: {
           driver: {
             name: "toolrift",
-            version: "0.1.0",
+            version: "0.2.0",
             informationUri: "https://github.com/StarUPS01/toolrift",
             rules: ALL_RULES.map((rule) => ({
               id: rule.id,

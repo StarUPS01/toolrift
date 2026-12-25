@@ -11,7 +11,9 @@ export {
 } from "./reporters/markdown.ts";
 export { formatCheckPretty, formatDiffPretty } from "./reporters/pretty.ts";
 export { formatCheckSarif } from "./reporters/sarif.ts";
+export { autoFixStrictCatalog } from "./rules/autofix.ts";
 export { checkCatalog } from "./rules/engine.ts";
 export { ALL_RULES } from "./rules/registry.ts";
 export { estimateTokens, estimateToolTokens } from "./tokens.ts";
+export { startUiServer } from "./ui-server.ts";
 export type * from "./types.ts";

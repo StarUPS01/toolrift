@@ -11,6 +11,7 @@ import { formatCheckPretty, formatDiffPretty } from "./reporters/pretty.ts";
 import { formatCheckSarif } from "./reporters/sarif.ts";
 import { checkCatalog } from "./rules/engine.ts";
 import { ALL_RULES } from "./rules/registry.ts";
+import { openInBrowser, startUiServer } from "./ui-server.ts";
 import type {
   CheckConfig,
   DiffFailOnThreshold,
@@ -18,13 +19,14 @@ import type {
   SourceFormat,
 } from "./types.ts";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 
 const HELP_TEXT = `toolrift v${VERSION} — MCP & AI tool contract linter, token budget guard, and PR diff tool
 
 Usage:
   toolrift check [target] [options]       Lint tool schemas, MCP annotations, safety & token budgets
   toolrift diff <base> [head] [options]   Compare two tool catalogs for breaking changes & token delta
+  toolrift ui [target] [options]          Launch the interactive local Web Workbench
   toolrift snapshot [target] -o <file>    Capture normalized tool catalog snapshot JSON
   toolrift rules                          List all built-in lint rules
   toolrift init [--ci] [--force]          Create .toolriftrc.json (and optional GitHub workflow)
@@ -44,6 +46,9 @@ Common Options:
   --max-tool-tokens <n>                   Warn when a single tool exceeds n tokens (default: 500)
   --fail-on <level>                       check: error|warn|none | diff: breaking|error|warn|none
   --git-base <ref> --file <path>          Shorthand for diff git:<ref>:<path> <path>
+  --base <target>                         Base catalog path for ui diff view
+  --port <n>                              Local port for toolrift ui (default: 4173)
+  --no-open                               Do not automatically open browser in toolrift ui
   -H, --header "Key: Value"               HTTP header for --url (repeatable)
   --timeout <ms>                          MCP server timeout in milliseconds (default: 15000)
   -c, --config <path>                     Path to config JSON file
@@ -347,6 +352,69 @@ jobs:
   return 0;
 }
 
+async function runUi(args: string[]): Promise<number> {
+  const { values, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      base: { type: "string" },
+      "git-base": { type: "string" },
+      file: { type: "string" },
+      stdio: { type: "string" },
+      url: { type: "string" },
+      header: { type: "string", short: "H", multiple: true },
+      "input-format": { type: "string", default: "auto" },
+      providers: { type: "string", short: "p" },
+      "max-tokens": { type: "string" },
+      "max-tool-tokens": { type: "string" },
+      config: { type: "string", short: "c" },
+      timeout: { type: "string" },
+      port: { type: "string" },
+      "no-open": { type: "boolean", default: false },
+    },
+  });
+
+  const config = loadConfig(values.config, buildConfigOverrides(values));
+  let target = positionals[0];
+  let baseTarget = values.base;
+
+  if (values["git-base"]) {
+    const filePath = values.file ?? positionals[0];
+    if (!filePath) {
+      throw new Error("--git-base requires --file <path> or a positional file argument.");
+    }
+    baseTarget = `git:${values["git-base"]}:${filePath}`;
+    if (!values.stdio && !values.url) target = filePath;
+  }
+
+  const handle = await startUiServer({
+    port: parseIntFlag(values.port, "port") ?? 4173,
+    config,
+    target,
+    baseTarget,
+    stdio: values.stdio,
+    url: values.url,
+    headers: parseHeaders(values.header),
+    format: values["input-format"] as SourceFormat,
+    timeoutMs: parseIntFlag(values.timeout, "timeout"),
+  });
+
+  process.stdout.write(`toolrift ui listening at ${handle.url}\nPress Ctrl+C to stop.\n`);
+  if (!values["no-open"]) {
+    openInBrowser(handle.url);
+  }
+
+  await new Promise<void>((resolvePromise) => {
+    const shutdown = () => {
+      handle.close().finally(resolvePromise);
+    };
+    process.once("SIGINT", shutdown);
+    process.once("SIGTERM", shutdown);
+  });
+
+  return 0;
+}
+
 async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   const first = argv[0];
@@ -368,6 +436,9 @@ async function main(): Promise<void> {
       break;
     case "diff":
       exitCode = await runDiff(argv.slice(1));
+      break;
+    case "ui":
+      exitCode = await runUi(argv.slice(1));
       break;
     case "snapshot":
       exitCode = await runSnapshot(argv.slice(1));
